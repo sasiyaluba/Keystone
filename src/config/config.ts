@@ -1,3 +1,5 @@
+import { existsSync, readFileSync } from "node:fs"
+import { join } from "node:path"
 import type { Config as OpenCodeConfig } from "@opencode-ai/sdk"
 
 export type AgentRuntimeConfig = {
@@ -29,47 +31,82 @@ export type KeystoneConfig = {
   }
 }
 
-export function loadKeystoneConfig(env: NodeJS.ProcessEnv = process.env): KeystoneConfig {
-  const openrouterApiKey = env.OPENROUTER_API_KEY ?? ""
-  const defaultModel = env.KEYSTONE_DEFAULT_MODEL ?? "openai/gpt-4.1-mini"
+export type LoadKeystoneConfigOptions = {
+  envFilePath?: string
+}
+
+export function loadKeystoneConfig(env: NodeJS.ProcessEnv = process.env, options: LoadKeystoneConfigOptions = {}): KeystoneConfig {
+  const envFilePath = options.envFilePath ?? (env === process.env ? join(process.cwd(), ".env") : undefined)
+  const mergedEnv = { ...loadEnvFile(envFilePath), ...env }
+  const openrouterApiKey = mergedEnv.OPENROUTER_API_KEY ?? ""
+  const defaultModel = mergedEnv.KEYSTONE_DEFAULT_MODEL ?? "openai/gpt-4.1-mini"
 
   return {
-    rootDir: env.KEYSTONE_ROOT_DIR ?? process.cwd(),
+    rootDir: mergedEnv.KEYSTONE_ROOT_DIR ?? process.cwd(),
     opencode: {
-      hostname: env.KEYSTONE_OPENCODE_HOST ?? "127.0.0.1",
-      port: Number(env.KEYSTONE_OPENCODE_PORT ?? "4096"),
-      timeoutMs: Number(env.KEYSTONE_OPENCODE_TIMEOUT_MS ?? "10000"),
+      hostname: mergedEnv.KEYSTONE_OPENCODE_HOST ?? "127.0.0.1",
+      port: Number(mergedEnv.KEYSTONE_OPENCODE_PORT ?? "4096"),
+      timeoutMs: Number(mergedEnv.KEYSTONE_OPENCODE_TIMEOUT_MS ?? "10000"),
       openrouterApiKey,
     },
     agents: {
       observer: {
         agentName: "keystone-observer",
         providerID: "openrouter",
-        modelID: env.KEYSTONE_OBSERVER_MODEL ?? defaultModel,
-        temperature: Number(env.KEYSTONE_OBSERVER_TEMPERATURE ?? "0.1"),
+        modelID: mergedEnv.KEYSTONE_OBSERVER_MODEL ?? defaultModel,
+        temperature: Number(mergedEnv.KEYSTONE_OBSERVER_TEMPERATURE ?? "0.1"),
         maxSteps: 4,
       },
       tutor: {
         agentName: "keystone-tutor",
         providerID: "openrouter",
-        modelID: env.KEYSTONE_TUTOR_MODEL ?? defaultModel,
-        temperature: Number(env.KEYSTONE_TUTOR_TEMPERATURE ?? "0.4"),
+        modelID: mergedEnv.KEYSTONE_TUTOR_MODEL ?? defaultModel,
+        temperature: Number(mergedEnv.KEYSTONE_TUTOR_TEMPERATURE ?? "0.4"),
         maxSteps: 8,
       },
       distiller: {
         agentName: "keystone-distiller",
         providerID: "openrouter",
-        modelID: env.KEYSTONE_DISTILLER_MODEL ?? defaultModel,
-        temperature: Number(env.KEYSTONE_DISTILLER_TEMPERATURE ?? "0.2"),
+        modelID: mergedEnv.KEYSTONE_DISTILLER_MODEL ?? defaultModel,
+        temperature: Number(mergedEnv.KEYSTONE_DISTILLER_TEMPERATURE ?? "0.2"),
         maxSteps: 8,
       },
     },
     paddleOcr: {
-      apiUrl: env.PADDLEOCR_API_URL ?? "",
-      token: env.PADDLEOCR_TOKEN ?? "",
+      apiUrl: mergedEnv.PADDLEOCR_API_URL ?? "",
+      token: mergedEnv.PADDLEOCR_TOKEN ?? "",
       fileType: { pdf: 0, image: 1 },
     },
   }
+}
+
+function loadEnvFile(envFilePath?: string): NodeJS.ProcessEnv {
+  if (!envFilePath || !existsSync(envFilePath)) return {}
+  return parseEnvFile(readFileSync(envFilePath, "utf8"))
+}
+
+function parseEnvFile(content: string): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = {}
+  for (const rawLine of content.split(/\r?\n/)) {
+    const line = rawLine.trim()
+    if (!line || line.startsWith("#")) continue
+    const separatorIndex = line.indexOf("=")
+    if (separatorIndex === -1) continue
+    const key = line.slice(0, separatorIndex).trim()
+    if (!key) continue
+    env[key] = unquoteEnvValue(line.slice(separatorIndex + 1).trim())
+  }
+  return env
+}
+
+function unquoteEnvValue(value: string): string {
+  if (value.length >= 2) {
+    const quote = value[0]
+    if ((quote === `"` || quote === "'") && value[value.length - 1] === quote) {
+      return value.slice(1, -1)
+    }
+  }
+  return value
 }
 
 export function buildOpencodeConfig(config: KeystoneConfig): OpenCodeConfig {

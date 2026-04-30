@@ -30,6 +30,8 @@ Raw turns and resources are kept separately.
 
 ## Environment
 
+Runtime config is loaded from `.env` in the project root. Shell/process environment variables override values from `.env`.
+
 ```bash
 OPENROUTER_API_KEY=...
 KEYSTONE_DEFAULT_MODEL=openai/gpt-4.1-mini
@@ -39,6 +41,8 @@ KEYSTONE_DISTILLER_MODEL=openai/gpt-4.1
 PADDLEOCR_API_URL=https://.../layout-parsing
 PADDLEOCR_TOKEN=...
 ```
+
+Use `.env.example` as a local template. The real `.env` file is ignored by Git.
 
 ## Development
 
