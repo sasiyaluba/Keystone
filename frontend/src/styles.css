@@ -141,3 +141,134 @@ textarea {
     border-left: 0;
   }
 }
+
+.panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px 24px 0;
+  margin-bottom: 28px;
+}
+
+.panel-header h2 {
+  margin: 0;
+  font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+  font-size: 34px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.eyebrow {
+  margin: 0 0 10px;
+  color: #617067;
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.message-list {
+  min-height: 0;
+  height: calc(100vh - 238px);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 0 24px;
+}
+
+.message {
+  max-width: 82%;
+  border: 1px solid rgba(23, 33, 29, 0.14);
+  background: #fffdf6;
+  padding: 14px 16px;
+}
+
+.message span {
+  display: block;
+  margin-bottom: 8px;
+  color: #617067;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.message p {
+  margin: 0;
+  line-height: 1.68;
+  white-space: pre-wrap;
+}
+
+.message-user {
+  align-self: flex-end;
+  border-color: #17211d;
+}
+
+.message-tutor {
+  align-self: flex-start;
+}
+
+.empty-state {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  border: 1px dashed rgba(23, 33, 29, 0.22);
+  color: #617067;
+  text-align: center;
+  padding: 24px;
+}
+
+.error-banner {
+  margin: 16px 24px 0;
+  border: 1px solid #a33b2f;
+  color: #7c2a22;
+  background: #fff3ef;
+  padding: 12px 14px;
+}
+
+.composer {
+  display: grid;
+  grid-template-columns: 1fr 96px;
+  gap: 12px;
+  margin: 18px 24px 24px;
+}
+
+.composer textarea {
+  width: 100%;
+  min-height: 72px;
+  resize: vertical;
+  border: 1px solid #17211d;
+  background: #fffdf6;
+  color: #17211d;
+  padding: 14px 16px;
+  outline: none;
+}
+
+.composer textarea:focus {
+  box-shadow: 0 0 0 3px #96d8c8;
+}
+
+.composer button {
+  height: 72px;
+  border: 1px solid #17211d;
+  background: #0b5f54;
+  color: #f8fff8;
+  cursor: pointer;
+}
+
+.composer button:disabled {
+  cursor: not-allowed;
+  background: #c8c4b7;
+  color: #617067;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
