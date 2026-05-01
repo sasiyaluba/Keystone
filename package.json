@@ -6,7 +6,12 @@
   "scripts": {
     "dev": "tsx src/server/index.ts",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "postinstall": "npm install --prefix frontend",
+    "frontend:dev": "npm run dev --prefix frontend",
+    "frontend:build": "npm run build --prefix frontend",
+    "frontend:test": "npm run test --prefix frontend",
+    "frontend:typecheck": "npm run typecheck --prefix frontend"
   },
   "dependencies": {
     "@opencode-ai/sdk": "^1.14.30",
