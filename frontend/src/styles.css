@@ -394,3 +394,18 @@ textarea {
     max-width: 100%;
   }
 }
+
+@media (max-width: 900px) {
+  .display-panel,
+  .chat-panel {
+    padding: 24px;
+  }
+
+  .display-panel h1 {
+    font-size: 3.4rem;
+  }
+
+  .message-list {
+    height: 52vh;
+  }
+}
